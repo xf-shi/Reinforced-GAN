@@ -24,9 +24,11 @@ else:
     print('CUDA is available!  Training on GPU ...')
     DEVICE = "cuda"
 
-## Regimes
-N_AGENT = 10
-COST_POWER = 2
+## Regimes (can be set from outside through the environment variables RG_N and RG_POWER; defaults: 10 agents, quadratic cost)
+N_AGENT = int(os.environ.get("RG_N", 10))
+COST_POWER = float(os.environ.get("RG_POWER", 2))
+if COST_POWER == int(COST_POWER):
+    COST_POWER = int(COST_POWER)
 
 ## Global Constants
 S_VAL = 1 #245714618646 #1#
@@ -120,14 +122,14 @@ def InverseRiccati(t, R, LAM=LAM, GAMMA_BAR_NP=GAMMA_BAR_NP, GAMMA_LIST_NP=GAMMA
     for n in range(N_AGENT - 1):
         ind = np.zeros(N_AGENT)
         ind[n] = 1
-        dRH[n] = np.sum((GAMMA_LIST_NP[:,:-1] * (N_AGENT * ind[:-1] - 1) + GAMMA_MAX_NP) * XI_LIST_NP[:,:-1]) * const / N_AGENT - np.matmul(RF[n,:-1], RH[:-1].reshape((N_AGENT - 1, 1))) / LAM
+        dRH[n] = np.sum((GAMMA_LIST_NP[:,:-1] * (N_AGENT * ind[:-1] - 1) + GAMMA_MAX_NP) * XI_LIST_NP[:,:-1]) * const / N_AGENT - np.matmul(RF[n,:-1], RH[:-1].reshape((N_AGENT - 1, 1))).item() / LAM
     for n in range(N_AGENT - 1):
         for m in range(N_AGENT - 1):
             if n == m:
                 ind = N_AGENT - 1
             else:
                 ind = -1
-            dRF[n, m] = (GAMMA_LIST_NP[:, m] * ind + GAMMA_MAX_NP) * const ** 2 / N_AGENT - np.matmul(RF[n,:-1], RF[:-1,m]) / LAM
+            dRF[n, m] = ((GAMMA_LIST_NP[:, m] * ind + GAMMA_MAX_NP) * const ** 2 / N_AGENT - np.matmul(RF[n,:-1], RF[:-1,m]) / LAM).item()
     dR = np.hstack((dRH.reshape((-1,)), dRF.reshape((-1,))))
     return dR
 
@@ -699,11 +701,11 @@ def visualize_comparison(timestamps, arr_lst, round, ts, name, algo_lst, comment
     if name == "phi":
         title = "${\\varphi}_t$"
     elif name in ["phi_dot", "phi_dot_short"]:
-        title = "$\dot{\\varphi}_t$"
+        title = "$\\dot{\\varphi}_t$"
     elif name == "sigma":
-        title = "$\sigma_t$"
+        title = "$\\sigma_t$"
     elif name == "mu":
-        title = "$\mu_t$"
+        title = "$\\mu_t$"
     elif name == "s":
         title = "$S_t$"
     else:
@@ -1508,6 +1510,7 @@ train_args = {
     "use_fbsde": True,
     "clearing_known": False
 }
-#generator, discriminator = training_pipeline(train_args = train_args, **train_args)
-# inference(generator, discriminator, randomized = False, clearing_known = train_args["clearing_known"])
-plot_all_trajectories(**train_args)
+if __name__ == "__main__":   # importing this module (e.g. from Revision/) must not start the plotting run
+    #generator, discriminator = training_pipeline(train_args = train_args, **train_args)
+    # inference(generator, discriminator, randomized = False, clearing_known = train_args["clearing_known"])
+    plot_all_trajectories(**train_args)
