@@ -1,0 +1,2 @@
+500 discriminator steps, C_dis=0 vs C_dis=1: max |difference of price parameters| = 0.000e+00  (bitwise identical: True)
+500 discriminator steps, C_dis=10 vs C_dis=1: max |difference of price parameters| = 0.000e+00  (bitwise identical: True)

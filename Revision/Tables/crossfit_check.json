@@ -1,0 +1,102 @@
+[
+ {
+  "bench": "M1",
+  "rel_change_third": 0.0012772546876656525,
+  "rel_change_reshuffle": 0.0013937288761459363,
+  "two": {
+   "ham_clearing": 3.9230801224775236e-13,
+   "rel_ham_clearing": 1.7517214473430715e-08,
+   "rel_cons": 0.043739646673202515
+  },
+  "third": {
+   "ham_clearing": 3.917511931170181e-13,
+   "rel_ham_clearing": 1.7504778602474487e-08,
+   "rel_cons": 0.04375723376870155
+  },
+  "reshuffle": {
+   "ham_clearing": 3.919364832682959e-13,
+   "rel_ham_clearing": 1.7508917810855186e-08,
+   "rel_cons": 0.04376378655433655
+  }
+ },
+ {
+  "bench": "M2",
+  "rel_change_third": 0.0013376333744366592,
+  "rel_change_reshuffle": 0.0014210518380319034,
+  "two": {
+   "ham_clearing": 0.00011429414007579908,
+   "rel_ham_clearing": 0.0002973034636128857,
+   "rel_cons": 0.043447136878967285
+  },
+  "third": {
+   "ham_clearing": 0.0001135485726990737,
+   "rel_ham_clearing": 0.0002963321870812616,
+   "rel_cons": 0.04353509470820427
+  },
+  "reshuffle": {
+   "ham_clearing": 0.00011277598241576925,
+   "rel_ham_clearing": 0.0002953223367192564,
+   "rel_cons": 0.043533049523830414
+  }
+ },
+ {
+  "bench": "M3",
+  "rel_change_third": 0.004380328175157732,
+  "rel_change_reshuffle": 0.00929626040677384,
+  "two": {
+   "ham_clearing": 2.4515146043822128e-14,
+   "rel_ham_clearing": 1.4753960703334334e-08,
+   "rel_cons": 0.18172240257263184
+  },
+  "third": {
+   "ham_clearing": 2.417259914368891e-14,
+   "rel_ham_clearing": 1.4650520520364842e-08,
+   "rel_cons": 0.18022708594799042
+  },
+  "reshuffle": {
+   "ham_clearing": 2.2382996403059498e-14,
+   "rel_ham_clearing": 1.4097772321565265e-08,
+   "rel_cons": 0.1813407838344574
+  }
+ },
+ {
+  "bench": "M4",
+  "rel_change_third": 0.004408004389848167,
+  "rel_change_reshuffle": 0.009622004729944641,
+  "two": {
+   "ham_clearing": 0.023485228419303894,
+   "rel_ham_clearing": 0.014463174335358415,
+   "rel_cons": 0.18484757840633392
+  },
+  "third": {
+   "ham_clearing": 0.023398470133543015,
+   "rel_ham_clearing": 0.014436434948487571,
+   "rel_cons": 0.18369050323963165
+  },
+  "reshuffle": {
+   "ham_clearing": 0.022863177582621574,
+   "rel_ham_clearing": 0.014270346606770576,
+   "rel_cons": 0.1846742331981659
+  }
+ },
+ {
+  "bench": "M5",
+  "rel_change_third": 0.005257673727971678,
+  "rel_change_reshuffle": 0.009161913827195703,
+  "two": {
+   "ham_clearing": 0.31112992763519287,
+   "rel_ham_clearing": 0.005552107124002117,
+   "rel_cons": 0.2964004576206207
+  },
+  "third": {
+   "ham_clearing": 0.31057870388031006,
+   "rel_ham_clearing": 0.005547186655404867,
+   "rel_cons": 0.2957670986652374
+  },
+  "reshuffle": {
+   "ham_clearing": 0.31002745032310486,
+   "rel_ham_clearing": 0.005542261551990925,
+   "rel_cons": 0.296330064535141
+  }
+ }
+]

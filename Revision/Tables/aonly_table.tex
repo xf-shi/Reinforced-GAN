@@ -1,0 +1,31 @@
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lccc@{}}
+		\hline
+		& Algorithm~\ref{algo:discriminator} & $a$-only & Ground Truth\\
+		\hline
+		$\overline R_{\mathrm{trade}}$ after round 1 & $1.3\times10^{-2}$ & $1.3\times10^{-2}$ & \\
+		$\overline R_{\mathrm{trade}}$ after round 2 & $8.4\times10^{-3}$ & $2.9\times10^{-2}$ & \\
+		$\overline R_{\mathrm{trade}}$ after round 3 & $5.6\times10^{-3}$ & $7.1\times10^{-2}$ & \\
+		$\overline R_{\mathrm{trade}}$ after the final retraining & $4.2\times10^{-3}$ & $1.2\times10^{-1}$ & \\
+		$\varrho_{\mathrm{trade}}$ & $0.18\%$ & $0.99\%$ & \\
+		$\varrho_{\mathrm{Ham}}$ & $0.08\%$ & $0.97\%$ & \\
+		$\varrho_{\mathrm{cons}}$ & $5.26\%$ & $5.12\%$ & \\
+		$\|S^\theta_T-\mfS\|^2$ & $9.5\times10^{-7}$ & $1.2\times10^{-6}$ & \\
+		$S_0$ & $0.3617$ & $0.3631$ & $0.3612$\\
+		$\sigma_0$ & $1.2402$ & $1.2328$ & $1.2454$\\
+		gap $\EE|\sum_n\varphi_{n,T}-s|$ & $0.0511$ & $0.3612$ & \\
+		RMSE of $\mu$ along the paths (start $0.044$) & $0.031$ & $0.127$ & \\
+		RMSE of $\sigma$ along the paths (start $0.011$) & $0.002$ & $0.028$ & \\
+		BR gain & $-7.9\times10^{-4}$ & $-7.8\times10^{-4}$ & \\
+		\hline
+	\end{tabular}
+	\caption{Discriminator with the adjoint (Algorithm~\ref{algo:discriminator}) and $a$-only discriminator~\eqref{loss:aonly},
+	for 10 agents with quadratic costs and learned drift. Both start from the same networks and run three
+	rounds of Algorithm~\ref{algo:Main} without generator penalty, the final retraining of the generator and
+	the best-response check, with the same random numbers; the $a$-only results for $C^{\texttt{dis}}_{\text{clearing}}=0,1,10$
+	coincide. Quantities as in Table~\ref{tab:diagnostics}, on the same 3000 evaluation paths; $\overline R_{\mathrm{trade}}$ is
+	measured after the generator phase of each round. RMSE: root mean square error of the learned drift and volatility
+	against the ground truth along the paths.}
+	\label{tab:aonly}
+\end{table}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reproduce the revised benchmark table and figures from the companion checkpoints.
+# Reproduce the tables of Section 4 and Appendix D and the figures of Section 4 from the shipped checkpoints.
 #   bash run_all.sh          # table with the best-response check (~1 h on 2 cores) + figures (~1 min)
 #   bash run_all.sh --fast   # table without the best-response check (~1 min) + figures
 set -e
@@ -9,13 +9,16 @@ if [ "$1" == "--fast" ]; then
 else
   python3 evaluate.py
 fi
+python3 paper_tables.py
 python3 plot.py
-echo "Table:   Tables/revision_table.csv, Tables/revision_table.tex"
+echo "Tables:  Tables/paper_tables.tex (with captions and labels), Tables/revision_table.csv"
 echo "Figures: Plots/comp_round=1_{phi_dot,phi,sigma,mu}_{10agents_power2,2agents_power1.5,10agents_power1.5}.png"
 
-# Training from scratch (the companion checkpoints use this protocol; ~15 h with two parallel trainings,
+# Training from scratch (the shipped checkpoints are exactly these runs; ~15 h with two parallel trainings,
 # resumable by rerunning the same command, see README.md):
 #   bash reproduce_from_scratch.sh --jobs 2 --out runs      # -> runs/M1.pt ... M5.pt, runs/Tables, runs/Plots
-# M2 comparison (adjoint vs A-only discriminator, ~3-4 h per arm):
-#   python3 compare_aonly.py --identity-steps 300
+# Section 4.4 (adjoint vs a-only discriminator on M2): Table tab:aonly from the shipped outputs in about a minute,
+# or the full comparison (~3 h per arm, both arms in parallel):
+#   python3 compare_aonly.py --table-only
+#   python3 compare_aonly.py --identity-steps 500
 #   python3 compare_aonly.py

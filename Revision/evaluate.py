@@ -1,11 +1,11 @@
 """
-Revised benchmark table from saved checkpoints.
+Diagnostics of the revision (tab:diagnostics) from saved checkpoints.
 
     python evaluate.py                       # all benchmarks, checkpoints/M1.pt ... M5.pt, with the best-response check
     python evaluate.py --bench M2 M4 --br-steps 0          # skip the best-response check (fast)
     python evaluate.py --ckpt-dir runs --suffix _seed1     # evaluate your own runs: runs/M1_seed1.pt, ...
 
-Writes Tables/revision_table.csv (all columns) and Tables/revision_table.tex (LaTeX benchmark table).
+Writes Tables/revision_table.csv (all columns) and Tables/revision_table.tex (LaTeX body; the paper's tables with captions: paper_tables.py).
 Each benchmark is evaluated in its own process (the model constants of DeepEquilibriumModels are set per benchmark).
 """
 import argparse
@@ -53,8 +53,8 @@ def pct(x):
 
 
 def latex(rows):
-    head = (r"\begin{tabular}{@{}lcccccccccc@{}}" "\n" r"\toprule" "\n"
-            r" & $\sum_n J_n$ & $\overline R_{\mathrm{trade}}$ & $\varrho_{\mathrm{trade}}$ & $\varrho_{\mathrm{BR}}$ & "
+    head = (r"\begin{tabular}{@{}lccccccccccc@{}}" "\n" r"\toprule" "\n"
+            r" & $\sum_n J_n$ & $\overline R_{\mathrm{trade}}$ & $\varrho_{\mathrm{trade}}$ & $\varrho_{\mathrm{Ham}}$ & $\varrho_{\mathrm{cons}}$ & "
             r"$\|S^\theta_T-\mfS\|^2$ & $S_0$ & gap & $\mu_0$ & $\sigma_0$ & BR gain\\" "\n" r"\midrule" "\n")
     body = []
     for b in ORDER:
@@ -62,12 +62,12 @@ def latex(rows):
             continue
         r = rows[b]
         br = sci(r["br_gain_rel_max"]) if "br_gain_rel_max" in r else "--"
-        body.append(f"{b} & {sci(r['J'], 3)} & {sci(r['clearing'])} & {pct(r['rel_clearing'])} & {pct(r['rel_br_clearing'])} & "
+        body.append(f"{b} & {sci(r['J_sum'], 3)} & {sci(r['clearing'])} & {pct(r['rel_clearing'])} & {pct(r['rel_ham_clearing'])} & {pct(r['rel_cons'])} & "
                     f"{sci(r['stock'])} & {r['S0']:.4f} & {r['holdings_gap']:.4f} & {r['mu0']:.4f} & {r['sigma0']:.4f} & {br}\\\\")
         if b in ("M1", "M2"):
-            body.append(f"\\quad Riccati & & & & & & {r['S0_ref']:.4f} & & {r['mu0_ref']:.4f} & {r['sigma0_ref']:.4f} & \\\\")
+            body.append(f"\\quad Riccati & & & & & & & {r['S0_ref']:.4f} & & {r['mu0_ref']:.4f} & {r['sigma0_ref']:.4f} & \\\\")
         if b == "M4":
-            body.append(f"\\quad leading order$^\\ast$ & & & & & & & & & {r['sigma0_ref']:.3f} & \\\\")
+            body.append(f"\\quad leading order$^\\ast$ & & & & & & & & & & {r['sigma0_ref']:.3f} & \\\\")
     return head + "\n".join(body) + "\n" r"\bottomrule" "\n" r"\end{tabular}" "\n"
 
 
@@ -103,7 +103,7 @@ def main():
     df.to_csv(os.path.join(args.out, f"revision_table{args.suffix}.csv"), index=False)
     with open(os.path.join(args.out, f"revision_table{args.suffix}.tex"), "w") as f:
         f.write(latex(rows))
-    print(df[["bench", "J", "clearing", "rel_clearing", "rel_br_clearing", "stock", "S0", "holdings_gap", "mu0", "sigma0"]
+    print(df[["bench", "J_sum", "clearing", "rel_clearing", "rel_ham_clearing", "rel_cons", "stock", "S0", "holdings_gap", "mu0", "sigma0"]
              + (["br_gain_rel_max"] if "br_gain_rel_max" in df else [])].to_string(index=False))
 
 

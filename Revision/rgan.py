@@ -14,7 +14,7 @@ Discriminator (Algorithm 3.3): terminal-price loss + clearing of the trades impl
   of the fitted adjoint (conditional expectations over the Gaussian increment are exact).  mu_0 is pinned by the
   clearing condition at t_0.  With known drift the clearing term vanishes identically and only the terminal-price
   loss is used.  mode="aonly" replaces the clearing term by the clearing of the generator's actual (frozen) trades
-  (M2 comparison); this term does not depend on the price parameters.
+  (Section 4.4 comparison); this term does not depend on the price parameters.
 
 The model constants (Riccati ground truth, leading order, network classes) come from DeepEquilibriumModels.py in the
 repository root.  Call init(bench) once per process before anything else.
@@ -349,27 +349,41 @@ def training_metrics(gen, dis, dW, ref):
 
 @torch.no_grad()
 def table_row(gen, dis, br_paths=20000):
-    """Benchmark table on the evaluation paths (seed 0, 3000 paths): reported utility, realized clearing error, gross
-    trading, relative clearing rho_trade, terminal-price error, S_0, holdings gap E|sum_n phi_n,T - s|, mu_0, sigma_0;
-    and the best-response clearing rho_BR = clearing of I_n(Y^+_n) at the final prices (seed 1, br_paths paths),
-    normalized by the gross actual trading."""
+    """Columns of the diagnostics table on the evaluation paths (seed 0, 3000 paths): total utility J_sum = sum_n J_n (J is the
+    same quantity in the normalization of DeepEquilibriumModels.utility_loss_stats, J = J_sum / (N K T), kept for comparison
+    with the previous version), clearing error R_trade, gross trading, relative clearing rho_trade, terminal-price error,
+    S_0, holdings gap E|sum_n phi_n,T - s|, mu_0, sigma_0.  On seed 1 (br_paths paths), with the regressed adjoint
+    Y^+_n along the states of the learned controls a (Section 3.3):
+      rho_Ham  (key rel_ham_clearing) = clearing of the Hamiltonian-implied trades I_n(Y^+_n), relative to the gross trading;
+               this is the clearing of the best responses only if a is a best response (Theorem 3.6(ii));
+      rho_cons (key rel_cons) = (E sum_k sum_n |a_n - I_n(Y^+_n)|^2 / E sum_k sum_n |a_n|^2)^(1/2), the deviation of the
+               learned controls from the Hamiltonian maximizers; it includes the regression error of Y^+."""
     dW = eval_paths()
     lf = DEM.LossFactory(dW)
     a, phi, X, W = controls(gen, dW, grad=False)
     mu, sig, sT, s0 = prices(dis, X, phi, W, dW, grad=False)
     R = float(((a.sum(2) / N) ** 2).mean()); G = float(((a.abs().sum(2) / N) ** 2).mean())
-    row = dict(bench=BENCH, J=-float(lf.utility_loss_stats(a, phi, mu, sig, power=Q)[0]), clearing=R, gross=G,
+    row = dict(bench=BENCH, J_sum=-float(utility_terms(a, phi, mu, sig, W).sum(1).mean()),
+               J=-float(lf.utility_loss_stats(a, phi, mu, sig, power=Q)[0]), clearing=R, gross=G,
                rel_clearing=float(np.sqrt(R / G)), stock=float(torch.mean((sT - terminal_target(W)) ** 2)), S0=float(s0),
                holdings_gap=float(torch.mean(torch.abs(phi[:, -1, :].sum(1) - DEM.S))), mu0=float(mu[:, 0].mean()),
                sigma0=float(sig[:, 0].mean()))
     dWr = eval_paths(br_paths, seed=1)
     a2, phi, X, W = controls(gen, dWr, grad=False)
     mu, sig, _, _ = prices(dis, X, phi, W, dWr, grad=False)
+    row.update(hamiltonian_consistency(a2, phi, mu, sig, W))
+    return row
+
+
+@torch.no_grad()
+def hamiltonian_consistency(a, phi, mu, sig, W):
+    """rho_Ham and rho_cons of table_row for given trades a, holdings phi and prices (mu, sigma) on the paths W."""
     V, _ = adjoint_plus(phi, mu, sig, W)
     I = psi(V[:, :T - 1] / LAM_EFF)
-    RB = float(((I.sum(2) / N) ** 2).mean()); G2 = float(((a2[:, :T - 1].abs().sum(2) / N) ** 2).mean())
-    row.update(br_clearing=RB, rel_br_clearing=float(np.sqrt(RB / G2)))
-    return row
+    A = a[:, :T - 1]
+    RB = float(((I.sum(2) / N) ** 2).mean()); G = float(((A.abs().sum(2) / N) ** 2).mean())
+    return dict(ham_clearing=RB, rel_ham_clearing=float(np.sqrt(RB / G)),
+                rel_cons=float(torch.sqrt(((A - I) ** 2).sum((1, 2)).mean() / (A ** 2).sum((1, 2)).mean())))
 
 
 @torch.no_grad()

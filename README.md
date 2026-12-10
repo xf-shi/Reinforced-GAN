@@ -8,9 +8,10 @@ Training Pipeline for
 
 This repository provides a flexible training pipeline to train generator, discriminator, and combined models for multi-agent dynamic hedging problems. The code is built in PyTorch and supports multiple training configurations, including deep hedging, FBSDE, and leading-order approximations.
 
-> **Revision.** See [the revised LQ experiment pipeline](Revision/README.md) for the training
-> protocol, checkpoint evaluation, and the M2 discriminator comparison. The legacy experiments
-> and tables are described below.
+> **Revision.** The folder [`Revision/`](Revision/README.md) contains the revised Reinforced-GAN used for Section 4 and
+> Appendix E of the revised paper: a generator trained on each agent's utility only, a discriminator that computes the
+> adjoint at the current prices, trained networks, and scripts that reproduce the table and the figures
+> (`cd Revision && bash run_all.sh --fast`). The results below are those of the original version.
 
 ---
 

@@ -1,10 +1,11 @@
 """
-Figures for the revised benchmarks, in the style of the original figures (DeepEquilibriumModels.visualize_comparison).
+Figures of Section 4 for the revision, in the style of the original figures (DeepEquilibriumModels.visualize_comparison).
 
     python plot.py                                  # all three cases, from checkpoints/, into Plots/
     python plot.py --case 2agents_power1.5 --path 0 # one case, another simulated path
 
-For each case and quantity (phi_dot, phi, sigma, mu) it writes Plots/comp_round=1_<quantity>_<case>.png:
+For each case and quantity (phi_dot, phi, sigma, mu) it writes Plots/comp_round=1_<quantity>_<case>.{png,pdf,svg}
+(the PDF and SVG files are vector graphics with editable text; --formats selects the formats):
   10agents_power2   : M2 (learned drift), M1 (known drift), Riccati ground truth; agents 2 and 4
   2agents_power1.5  : M4 (learned drift), M3 (known drift), leading order at lambda_eff; agents 1 and 2
   10agents_power1.5 : M5 (learned drift) and the frictionless equilibrium (not in the trading-rate panel); agents 2 and 4
@@ -26,9 +27,29 @@ CASES = {
 }
 
 
-def worker(case, ckpt_dir, out, path, suffix=""):
+def _also_save_vector(formats):
+    """DeepEquilibriumModels.visualize_comparison saves PNG files; save the same figure in the other formats too."""
+    import matplotlib
+    import matplotlib.pyplot as plt
+    matplotlib.rcParams["font.family"] = "DejaVu Sans"   # matplotlib's own font: the same output on every machine
+    matplotlib.rcParams["svg.fonttype"] = "none"   # text stays text in the SVG files
+    matplotlib.rcParams["pdf.fonttype"] = 42       # TrueType fonts in the PDF files
+    savefig = plt.savefig
+
+    def save(fname, *a, **k):
+        root, ext = os.path.splitext(str(fname))
+        if ext != ".png":
+            return savefig(fname, *a, **k)
+        for fmt in formats:
+            savefig(f"{root}.{fmt}", *a, **k)
+
+    plt.savefig = save
+
+
+def worker(case, ckpt_dir, out, path, suffix="", formats=("png", "pdf", "svg")):
     os.environ.setdefault("MPLBACKEND", "Agg")
     sys.path.insert(0, HERE)
+    _also_save_vector(formats)
     import rgan
     cfg = CASES[case]
     obs = cfg["path"] if path is None else path
@@ -53,7 +74,8 @@ def worker(case, ckpt_dir, out, path, suffix=""):
     DEM.visualize_comparison(DEM.TIMESTAMPS, [e[4][obs, :-1, n] for e in entries for n in cfg["agents"]], 0, case, "phi",
                              [f"{e[0]}\n - Agent {n + 1}" for e in entries for n in cfg["agents"]], comment="", expand=False)
     for q in ["phi_dot", "phi", "sigma", "mu"]:
-        print(os.path.join(out, "Plots", f"comp_round=1_{q}_{case}.png"), flush=True)
+        for fmt in formats:
+            print(os.path.join(out, "Plots", f"comp_round=1_{q}_{case}.{fmt}"), flush=True)
 
 
 def main():
@@ -63,13 +85,14 @@ def main():
     ap.add_argument("--out", default=HERE, help="figures go to <out>/Plots")
     ap.add_argument("--suffix", default="", help="checkpoint file = <ckpt-dir>/<bench><suffix>.pt")
     ap.add_argument("--path", type=int, default=None, help="index of the plotted evaluation path (default as in the original figures)")
+    ap.add_argument("--formats", nargs="+", default=["png", "pdf", "svg"], choices=["png", "pdf", "svg", "eps"])
     ap.add_argument("--worker", help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.worker:
-        return worker(args.worker, args.ckpt_dir, args.out, args.path, args.suffix)
+        return worker(args.worker, args.ckpt_dir, args.out, args.path, args.suffix, tuple(args.formats))
     for case in args.case:   # one process per case: the model constants depend on (N, q)
         cmd = [sys.executable, os.path.abspath(__file__), "--worker", case, "--ckpt-dir", args.ckpt_dir, "--out", args.out,
-               "--suffix", args.suffix]
+               "--suffix", args.suffix, "--formats", *args.formats]
         if args.path is not None:
             cmd += ["--path", str(args.path)]
         subprocess.run(cmd, check=True)

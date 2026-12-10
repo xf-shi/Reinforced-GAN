@@ -1,5 +1,5 @@
 #!/bin/bash
-# Train all five benchmarks from scratch, then generate the benchmark table and figures.
+# Train all five benchmarks from scratch with the protocol of Appendix C, then the tables and the figures of Section 4.
 #
 #   bash reproduce_from_scratch.sh                 # 2 trainings in parallel, results in runs/
 #   bash reproduce_from_scratch.sh --jobs 3 --out runs_seed1
@@ -42,6 +42,7 @@ export -f train_one
 printf "%s\n" M5 M2 M4 M1 M3 | xargs -P "$JOBS" -I{} bash -c 'train_one {}'
 
 python3 evaluate.py --ckpt-dir "$OUT" --out "$OUT/Tables" --jobs 1 --br-steps "$BR"
+python3 paper_tables.py --ckpt-dir "$OUT" --out "$OUT/Tables"
 python3 plot.py --ckpt-dir "$OUT" --out "$OUT"
-echo "Table:   $OUT/Tables/revision_table.csv, $OUT/Tables/revision_table.tex"
+echo "Tables:  $OUT/Tables/paper_tables.tex, $OUT/Tables/revision_table.csv"
 echo "Figures: $OUT/Plots/"

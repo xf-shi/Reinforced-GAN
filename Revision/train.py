@@ -5,7 +5,7 @@ Train one benchmark with the revised Reinforced-GAN (Algorithm 3.1 with Subrouti
     python train.py --bench M4 --quick --out runs/smoke_M4            # smoke test, a few minutes
     python train.py --bench M5 --seed 1 --out runs/M5_seed1 --time-budget 6900   # stop cleanly after ~2 h, then rerun
 
-Benchmark protocol: rounds of generator and discriminator updates, then a final generator refit at the final prices
+Protocol (Appendix C): rounds of generator and discriminator updates, then a final generator refit at the final prices
 (5000 steps, lr 1e-3 -> 1e-4 after 2500 steps) and a best-response check (2000 steps against the frozen final prices).
   M1, M3  : schedule "short"   (8 rounds);  M3 uses the clearing penalty kappa = 1 in rounds 1-3 (initialization only)
   M2      : schedule "long12a" (12 rounds); no penalty
